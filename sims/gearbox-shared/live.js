@@ -6,7 +6,7 @@ import {createConsole, DISPLAY, VIEWS} from './console.js';
 import {createDrive} from './drive.js';
 import {createStage} from './stage.js';
 import {flowSet} from './box.js';
-import {DISPLAY0, DURATION, TOUR, VIEW_FN, clamp, sm, spotOfFor, tourCursor, wrap} from './script.js';
+import {DISPLAY0, DURATION, TOUR, VIEW_FN, clamp, followCam, sm, spotOfFor, tourCursor} from './script.js';
 
 export {DURATION, TOUR};
 
@@ -278,9 +278,7 @@ export function runLive() {
     tgt.az += off.az + (disp.orbit.on ? 10 * (T - disp.orbit.t) : 0);
     tgt.el = clamp(tgt.el + off.el, -25, 85);
     tgt.d *= off.k * (1 + 0.18 * eased('explode', 0.9));
-    const k = 1 - Math.exp(-dt / 0.35);
-    cam.az += wrap(tgt.az - cam.az) * k;
-    for (const key of ['tx', 'ty', 'tz', 'el', 'd']) cam[key] += (tgt[key] - cam[key]) * k;
+    followCam(cam, tgt, dt);
     if (!draw) return;
     const flowK = eased('flow');
     const flow = flowK > 0.01 && !snap.shifting ? flowSet(snap.gear) : null;

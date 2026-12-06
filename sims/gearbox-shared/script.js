@@ -84,3 +84,20 @@ export function tourCursor(c, spotOf) {
   const [rx, ry] = j >= 0 ? spotOf(TOUR[j][1]) : [-99, -99];
   return {...cur, ring, ringX: rx, ringY: ry};
 }
+
+/** 鏡頭跟隨：指數趨近目標。方位角差超過 40° 的大轉場（例如側視 → 惰輪特寫）時，
+ *  一律繞經輸出端（方位角 0° 那側），不從引擎端繞，免得鏡頭穿過飛輪；途中略為抬高、拉遠。
+ *  小幅切換與環繞（差距 ≤ 40°）完全不受影響。 */
+export function followCam(cam, tgt, dt) {
+  const k = 1 - Math.exp(-dt / 0.35);
+  let gap = wrap(tgt.az - cam.az);
+  const a0 = wrap(cam.az);
+  if (Math.abs(gap) > 40 && Math.abs(a0 + gap) > 180) gap -= 360 * Math.sign(gap);
+  const lift = sm((Math.abs(gap) - 40) / 60);
+  cam.az += gap * k;
+  const el = clamp(tgt.el + 25 * lift, -25, 85);
+  const d = tgt.d * (1 + 0.25 * lift);
+  cam.el += (el - cam.el) * k;
+  cam.d += (d - cam.d) * k;
+  for (const key of ['tx', 'ty', 'tz']) cam[key] += (tgt[key] - cam[key]) * k;
+}

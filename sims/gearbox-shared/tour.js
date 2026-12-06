@@ -1,7 +1,7 @@
 // 把自動導覽整段預先模擬一次，存成每一格的狀態。影片的 render(t) 只讀這張表，所以它是 t 的純函數：
 // 任何時間、任何順序擷取都得到同一格。也可以在 node 裡跑（timeline.mjs 用它算出配樂的時間點）。
 import {createDrive} from './drive.js';
-import {DISPLAY0, DURATION, TOUR, VIEW_FN, clamp, sm, wrap} from './script.js';
+import {DISPLAY0, DURATION, TOUR, VIEW_FN, clamp, followCam, sm} from './script.js';
 import {GEARS, PH} from './trans.js';
 
 const VIEWS = Object.keys(VIEW_FN);
@@ -61,9 +61,7 @@ export function simulateTour({fps = 60, sub = 4} = {}) {
       tgt.az += disp.orbit.on ? 10 * (T - disp.orbit.t) : 0;
       tgt.el = clamp(tgt.el, -25, 85);
       tgt.d *= 1 + 0.18 * eased('explode', 0.9);
-      const k = 1 - Math.exp(-dt / 0.35);
-      cam.az += wrap(tgt.az - cam.az) * k;
-      for (const key of ['tx', 'ty', 'tz', 'el', 'd']) cam[key] += (tgt[key] - cam[key]) * k;
+      followCam(cam, tgt, dt);
     }
     frames.push({
       T,
