@@ -15,6 +15,7 @@ const MONO = "'JetBrains Mono',ui-monospace,'WenQuanYi Zen Hei Mono',monospace";
 const CSS = `
 #app{font-family:${SANS};color:${C.ink};-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .ui{position:absolute;inset:0;pointer-events:none}
+.grp{position:absolute;left:0;top:0;width:1600px;height:0;transform-origin:0 0;pointer-events:none}
 .mo{font-family:${MONO}}
 .cp{position:absolute;background:${C.panel};border:1px solid ${C.line};border-radius:8px;box-shadow:0 2px 12px rgba(40,60,80,.07)}
 .ph{position:absolute;display:flex;align-items:center;gap:9px;font:700 13px ${SANS};letter-spacing:1.5px}
@@ -57,12 +58,22 @@ export function createConsole(app) {
   document.head.appendChild(style);
   const ui = el(`<div class="ui"></div>`);
   app.appendChild(ui);
+  // 每一塊（標題列、各面板、動力路徑、標籤、提示）各自一個群組：群組內用 1600 x 900 的座標，
+  // 桌機時群組不動；手機版只要給群組一個 translate + scale，就能把整塊面板搬到別的位置。
+  const groups = {};
+  let g = ui;
+  const group = (name, rect) => {
+    g = el(`<div class="grp"></div>`);
+    ui.appendChild(g);
+    groups[name] = {el: g, rect};
+  };
   const add = (h) => {
     const n = el(h);
-    ui.appendChild(n);
+    g.appendChild(n);
     return n;
   };
   const panel = (x, y, w, h, title, n) => {
+    group('p' + n, {x, y, w, h});
     add(`<div class="cp" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`);
     add(`<div class="ph" style="left:${x + 16}px;top:${y + 14}px"><i></i>${title}</div>`);
     add(`<div class="pn" style="right:${1600 - x - w + 16}px;top:${y + 16}px">${n}</div>`);
@@ -79,6 +90,7 @@ export function createConsole(app) {
   };
 
   // ------------------------------------------------------------ header
+  group('head', {x: 0, y: 0, w: 1600, h: 86});
   add(`<div style="position:absolute;left:0;top:0;width:1600px;height:86px;background:linear-gradient(rgba(233,236,239,.96) 70%,rgba(233,236,239,0))"></div>`);
   add(`<div style="position:absolute;left:0;top:0;width:150px;height:84px;background:${C.or}"></div>`);
   add(`<svg style="position:absolute;left:34px;top:20px" width="82" height="44"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M8 6v32M41 6v32M74 6v32M8 22h66"/></g><g fill="#fff"><circle cx="8" cy="6" r="4"/><circle cx="41" cy="38" r="4"/><circle cx="74" cy="6" r="4"/></g></svg>`);
@@ -155,7 +167,7 @@ export function createConsole(app) {
   const thK = add(`<div style="position:absolute;top:${TH.y - 8}px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid ${C.or}"></div>`);
   const thV = add(`<div class="mo" style="position:absolute;left:1518px;top:199px;font-size:12.5px;font-weight:600">0%</div>`);
   button('brake', 1296, 228, 260, 32, '煞車（按住）');
-  add(`<div class="sm" style="position:absolute;left:1296px;top:272px;font-size:11px;line-height:15px">鍵盤：R N 1–5 換檔 · ↑↓ 油門<br>空白鍵 煞車 · 拖曳旋轉 · 滾輪縮放</div>`);
+  add(`<div class="sm kbd" style="position:absolute;left:1296px;top:272px;font-size:11px;line-height:15px">鍵盤：R N 1–5 換檔 · ↑↓ 油門<br>空白鍵 煞車 · 拖曳旋轉 · 滾輪縮放</div>`);
 
   // ------------------------------------------------------------ 05 views / 06 display
   panel(1280, 324, 292, 124, '視角', '05');
@@ -179,12 +191,14 @@ export function createConsole(app) {
   add(`<div class="sm" style="position:absolute;left:1296px;top:830px;font-size:11px;line-height:15px">常嚙合 ${HEAD.zi}→${HEAD.zc}T · 前進檔齒數和皆為 60<br>* 引擎 6000 rpm 時的車速</div>`);
 
   // ------------------------------------------------------------ power path, labels, toast, tour cursor
+  group('path', {x: 0, y: 842, w: 1600, h: 34});
   const path = add(`<div class="path" style="left:800px;top:842px;transform:translateX(-50%)"></div>`);
+  group('labels', {x: 0, y: 0, w: 1600, h: 900});
   const labSvg = document.createElementNS(svgNS, 'svg');
   Object.assign(labSvg.style, {position: 'absolute', left: 0, top: 0, overflow: 'visible'});
   labSvg.setAttribute('width', 1600);
   labSvg.setAttribute('height', 900);
-  ui.appendChild(labSvg);
+  g.appendChild(labSvg);
   const LABELS = {
     input: ['輸入軸', '接離合器 · 23T 主動齒輪', [-40, 150]],
     counter: ['副軸', '齒輪組一體 · 恆轉', [-60, 130]],
@@ -209,6 +223,7 @@ export function createConsole(app) {
     const box = add(`<div class="lab"><b><i></i>${name}</b><span></span></div>`);
     labs[k] = {line, dot, box, sub: box.querySelector('span')};
   }
+  group('fx', {x: 0, y: 0, w: 1600, h: 900});
   const toast = add(`<div class="toast"></div>`);
   const cur = add(
     `<svg class="cur" width="26" height="30" viewBox="0 0 26 30"><path d="M3 2l18 13-8 1.5 4.5 9-3.4 1.6-4.5-9L3 24z" fill="#1f2429" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
@@ -325,11 +340,12 @@ export function createConsole(app) {
     }
     // 標籤：先算位置，再把互相重疊的往下推開
     const lk = s.labels;
+    const B = s.labBox ?? LAB_BOX;
     const place = [];
     for (const [k, L] of Object.entries(labs)) {
       const anchorKey = k === 'sync' ? ak : k;
       const pt = lk > 0.01 ? s.project(anchorKey) : null;
-      const vis = pt && pt[0] > 330 && pt[0] < 1270 && pt[1] > 100 && pt[1] < 830;
+      const vis = pt && pt[0] > B.l && pt[0] < B.r && pt[1] > B.t && pt[1] < B.b;
       const op = vis ? lk : 0;
       if (shown[k] !== (op > 0)) {
         L.box.style.display = op > 0 ? '' : 'none';
@@ -342,20 +358,20 @@ export function createConsole(app) {
       const sub = k === 'sync' ? `${S.name.split(' ')[0]} · 套筒 + 鎖環` : LABELS[k][1];
       if (L.sub.textContent !== sub) L.sub.textContent = sub;
       const w = L.box.offsetWidth || 150;
-      place.push({k, L, pt, op, dy, w, x: Math.min(1250 - w / 2, Math.max(340 + w / 2, pt[0] + dx)), y: Math.min(820, Math.max(178, pt[1] + dy))});
+      place.push({k, L, pt, op, dy, w, x: Math.min(B.r - 20 - w / 2, Math.max(B.l + 10 + w / 2, pt[0] + dx * B.f)), y: Math.min(B.yMax, Math.max(B.yMin, pt[1] + dy * B.f))});
     }
     place.sort((a, b) => a.y - b.y);
     for (let i = 0; i < place.length; i++)
       for (let j = 0; j < i; j++) {
         const A = place[j];
-        const B = place[i];
-        if (Math.abs(A.x - B.x) < (A.w + B.w) / 2 + 8 && B.y - A.y < 48) B.y = A.y + 48;
+        const P = place[i];
+        if (Math.abs(A.x - P.x) < (A.w + P.w) / 2 + 8 && P.y - A.y < B.sp) P.y = A.y + B.sp;
       }
     for (const {L, pt, op, dy, x, y} of place) {
       L.box.style.left = `${x}px`;
       L.box.style.top = `${y}px`;
       L.box.style.opacity = op;
-      L.line.setAttribute('points', `${pt[0]},${pt[1]} ${x},${y + (pt[1] < y - 20 ? -42 : 0)}`);
+      L.line.setAttribute('points', `${pt[0]},${pt[1]} ${x},${y + (pt[1] < y - 20 ? -B.lh : 0)}`);
       L.dot.setAttribute('cx', pt[0]);
       L.dot.setAttribute('cy', pt[1]);
     }
@@ -370,8 +386,11 @@ export function createConsole(app) {
     ringEl.style.top = `${c.ringY}px`;
     ringEl.style.transform = `scale(${1 + (1 - c.ring) * 0.8})`;
   };
-  return {root: ui, btn, spots, update, TH, LABELS};
+  return {root: ui, btn, spots, update, TH, LABELS, groups, toast};
 }
+
+// 標籤可出現的範圍（桌機：左右面板之間）；手機版由 live.js 依 3D 視窗大小給 s.labBox
+const LAB_BOX = {l: 330, r: 1270, t: 100, b: 830, yMin: 178, yMax: 820, f: 1, sp: 48, lh: 42};
 
 function pathOf(g, shifting) {
   const b = (t, hl = true) => `<b class="${hl ? 'hl' : ''}">${t}</b>`;

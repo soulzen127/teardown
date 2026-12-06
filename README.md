@@ -43,6 +43,38 @@ node sims/build.mjs strandbeest-live
 node sims/build.mjs gearbox-live     # a 5-speed manual gearbox, UI in Traditional Chinese
 ```
 
+## 手排變速箱模擬器 · Manual gearbox simulator
+
+**線上試玩 / Live demo：https://soulzen127.github.io/teardown/**
+
+5 速 + 倒檔的手排變速箱互動 3D 模擬器：常嚙合副軸式、斜齒輪、鎖環同步器，換檔的六個步驟（踩離合、退檔、選檔、同步、嚙合、放離合）都看得到。沒人操作時會自動導覽，點一下就接手。
+
+版面會跟著螢幕自動調整（RWD）：
+
+| 螢幕 | 版面 |
+|---|---|
+| 桌機、筆電、平板橫放（寬 ≥ 960 px） | 完整控制台：3D 在中間，左右各三塊面板，等比縮放 |
+| 手機直式、平板直放 | 上方 3D 畫面，下方可捲動的面板（寬度夠時排兩欄） |
+| 手機橫式 | 左方 3D 畫面，右側可捲動的面板 |
+
+手機版的 3D 畫面左上角有小儀表（檔位、車速、轉速），面板順序是 排檔 → 視角 → 顯示 → 同步器 → 檔位 → 轉速 → 齒比。旋轉手機時版面會即時切換，並避開瀏海與圓角的安全區域。
+
+操作 / Controls：
+
+- 換檔：R N 1–5 按鈕（鍵盤 R N 1–5）
+- 油門：拖曳滑桿（鍵盤 ↑ ↓）；煞車：按住按鈕（鍵盤空白鍵）
+- 3D 畫面：拖曳旋轉，滾輪或雙指捏合縮放
+- 網址加上 `?q=0`、`?q=1`、`?q=2` 可指定畫質（0 最高）；不指定時會依裝置與實際幀率自動調整
+
+建置與發佈 / Build and publish：
+
+```
+node sims/build.mjs gearbox-live     # → teardown-out/dist/gearbox-live.html（單一檔案，可離線開啟）
+```
+
+公開網址由 `gh-pages` 分支提供：把上面產生的 `gearbox-live.html` 複製成該分支的 `index.html` 再推送即可。
+影片版（60 fps、附配樂）的錄製方式見 `sims/gearbox-film/` 與 `sims/gearbox-shared/score.py`。
+
 ## What is inside
 
 | | |
