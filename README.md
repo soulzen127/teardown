@@ -34,12 +34,13 @@ Ask Claude Code in plain words:
 
 > Make a teardown of a hydraulic excavator arm and record a 20-second video of it.
 
-Or open one of the 3 examples first:
+Or open one of the 4 examples first:
 
 ```
 node sims/build.mjs v8-live          # teardown-out/dist/v8-live.html
 node sims/build.mjs cessna-live
 node sims/build.mjs strandbeest-live
+node sims/build.mjs gearbox-live     # a 5-speed manual gearbox, UI in Traditional Chinese
 ```
 
 ## What is inside
@@ -49,6 +50,7 @@ node sims/build.mjs strandbeest-live
 | `SKILL.md` | What Claude reads: how a machine is built, the rules that make it look right, the review loop. |
 | `sims/kit/` | Runtime, stage, shader warm-up. |
 | `sims/v8-*`, `sims/cessna-*`, `sims/strandbeest-*` | 3 complete machines. `-shared` is the machine, `-live` the page you drive, `-film` the recorded tour. |
+| `sims/gearbox-*` | A 5-speed + reverse manual gearbox: countershaft, helical gears, baulk-ring synchros, a shift you can watch phase by phase. Its film is precomputed from the tour (`gearbox-shared/tour.js`), and `gearbox-shared/timeline.mjs` writes the score's cue times. |
 | `sims/build.mjs` | Bundles a machine into one HTML file, three.js and fonts inlined. |
 | `sims/capture.mjs` | Renders the film frame by frame to a 60 fps mp4, or to review sheets of stills. |
 | `sfx/`, `run_sfx.py` | Procedural sound on the film's timeline, mastered to −14 LUFS. |
